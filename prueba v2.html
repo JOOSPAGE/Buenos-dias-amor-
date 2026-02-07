@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Buenos días 🌅✨</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&display=swap');
+
+:root {
+  --text:#ffffff;
+}
+
+body{
+  margin:0;
+  overflow:hidden;
+  font-family:'Amatic SC', cursive;
+  color:var(--text);
+}
+
+canvas{
+  position:absolute;
+  inset:0;
+  z-index:1;
+}
+
+.lyrics{
+  position:absolute;
+  bottom:12%;
+  width:100%;
+  text-align:center;
+  font-size:clamp(3rem,7vw,6rem);
+  z-index:2;
+  opacity:0;
+  transform:translateY(40px);
+  transition:all 1.2s ease;
+  text-shadow:
+    0 0 20px rgba(255,255,255,.8),
+    0 0 40px rgba(255,255,255,.4);
+}
+
+.lyrics.show{
+  opacity:1;
+  transform:translateY(0);
+}
+
+/* Overlay inicial */
+#overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.85);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  z-index:5;
+  text-align:center;
+}
+
+#overlay h1{
+  font-size:clamp(2rem,6vw,4rem);
+  margin-bottom:20px;
+  text-shadow:0 0 20px #fff;
+}
+
+#overlay button{
+  background:#ffffff22;
+  border:2px solid #fff;
+  color:#fff;
+  font-size:1.5rem;
+  padding:12px 24px;
+  border-radius:8px;
+  cursor:pointer;
+  transition:background .3s;
+}
+
+#overlay button:hover{
+  background:#ffffff44;
+}
+#overlay button{
+  opacity:0; /* empieza invisible */
+  transition:opacity 2s ease; /* aparece suave */
+}
+
+#overlay button.show{
+  opacity:1;
+}
+
+#overlay h2{
+  font-size:clamp(2rem,6vw,4rem);
+  margin-bottom:20px;
+  text-shadow:0 0 20px #fff;
+}
+
+</style>
+</head>
+
+<body>
+
+<canvas id="sky"></canvas>
+<div id="lyrics" class="lyrics"></div>
+
+<!-- Overlay inicial -->
+<div id="overlay">
+  <h2>✨ Buenos dias ✨</h2>
+  <h1 id="overlayText">Espero que estes descansada y inicies tu dia con puras cosas lindas como tu, solamente recordarte que te amo y eres el amor de mi vida Te amo Jenifer♥️                             Haz clic en Play para comenzar</h1>
+  
+  <button id="playBtn">▶ Play</button>
+</div>
+
+<script>
+/* ===== AUDIO ===== */
+let audio = new Audio('cuando-nadie-ve.mp3');
+audio.loop = false;
+audio.volume = 0.7;
+
+const playBtn = document.getElementById('playBtn');
+const overlay = document.getElementById('overlay');
+
+const overlayText = document.getElementById("overlayText");
+const message = overlayText.innerHTML;
+overlayText.innerHTML = ""; // limpiar para efecto máquina de escribir
+
+let i = 0;
+function typeWriter(){
+  if(i < message.length){
+    overlayText.innerHTML += message.charAt(i);
+    i++;
+    setTimeout(typeWriter, 50); // velocidad de escritura
+  } else {
+    // cuando termina de escribir, muestra el botón Play suavemente
+    playBtn.classList.add("show");
+  }
+}
+typeWriter();
+
+
+playBtn.addEventListener('click',()=>{
+  audio.play();
+  overlay.style.display = "none"; // Oculta el mensaje inicial
+  animate();
+});
+
+/* ===== LETRA SINCRONIZADA ===== */
+const lyrics = [
+  { time: 2, text: "(Oh, oh, oh, oh, oh)" },
+  { time: 4.2, text: "Soñé un verano que se hiciera eterno" },
+  { time: 6.7, text: "Desde el momento en que vi tu mirada" },
+  { time: 9.7, text: "Me derretiste con esa mirada" },
+  { time: 11.9, text: "(Oh, oh, oh, oh, oh)" },
+  { time: 13.9, text: "Pero el verano se volvió un invierno" },
+  { time: 16.5, text: "Cuando vi que otros brazos te esperaban" },
+  { time: 19.2, text: "Me congelé mientras yo te esperaba" },
+  { time: 22.2, text: "Y ahora entiendo cuál es mi papel (oh, oh)" },
+  { time: 26.8, text: "Nos queremos cuando nadie ve" },
+  { time: 31.8, text: "Las balas perdidas de este amor (oh, oh)" },
+  { time: 37, text: "Prefiero no verlas en mi piel" },
+  { time: 40.9, text: "Si me preguntan por ti (oh, oh)" },
+  { time: 44.6, text: "Diré que es mentira" },
+  { time: 46, text: "Que toda una vida he soñado contigo" },
+  { time: 48.9, text: "Yo sueño contigo" },
+  { time: 51.2, text: "Si me preguntan por ti (oh, oh)" },
+  { time: 54.7, text: "Diré que no es cierto" },
+  { time: 56.1, text: "Que duele por dentro que no estés conmigo" },
+  { time: 59.5, text: "Te quiero conmigo" },
+  { time: 61.4, text: "(Oh, oh, oh, oh)" },
+  { time: 63.6, text: "Te miro, me miras" },
+  { time: 65.9, text: "Y el mundo no gira" },
+  { time: 68.6, text: "Todo parece mentira" },
+  { time: 71.1, text: "(Oh, oh, oh, oh)" },
+  { time: 73.4, text: "Tú sigues, yo sigo" },
+  { time: 75.9, text: "Es nuestro castigo" },
+  { time: 78.4, text: "Fingir que somos amigos" },
+  { time: 81.7, text: "Y cuando no haya testigos" },
+  { time: 84.5, text: "Mi vida entera te daré" },
+  { time: 87.9, text: "Cuando nadie ve" },
+  { time: 89.8, text: "(Oh, oh, oh, oh)" },
+  { time: 91.7, text: "Cuando nadie ve" },
+  { time: 93.9, text: "(Oh, oh, oh, oh)" },
+  { time: 97, text: "Y ahora entiendo cuál es mi papel" },
+  { time: 102.2, text: "Nos queremos cuando nadie ve" },
+  { time: 106.9, text: "Las balas perdidas de este amor (oh, oh)" },
+  { time: 112.1, text: "Prefiero no verlas en mi piel" },
+  { time: 116.4, text: "Si me preguntan por ti (oh, oh)" },
+  { time: 119.8, text: "Diré que es mentira" },
+  { time: 121.1, text: "Que toda una vida he soñado contigo" },
+  { time: 124.2, text: "Yo sueño contigo (contigo)" },
+  { time: 126.1, text: "Si me preguntan por ti (oh, oh)" },
+  { time: 129.8, text: "Diré que no es cierto" },
+  { time: 131.4, text: "Que duele por dentro que no estés conmigo" },
+  { time: 133.9, text: "Te quiero conmigo" },
+  { time: 135.6, text: "(te quiero y te quiero conmigo)" },
+  { time: 136.4, text: "(Oh, oh, oh, oh)" },
+  { time: 138.5, text: "Te miro, me miras" },
+  { time: 140.9, text: "Y el mundo no gira (y el mundo no gira)" },
+  { time: 143.4, text: "Todo parece mentira" },
+  { time: 146.2, text: "(Oh, oh, oh, oh)" },
+  { time: 148.5, text: "Tú sigues, yo sigo" },
+  { time: 150.9, text: "Es nuestro castigo" },
+  { time: 153.4, text: "Fingir que somos amigos" },
+  { time: 156.4, text: "Y cuando no haya testigos" },
+  { time: 159.5, text: "Mi vida entera te daré" },
+  { time: 162.2, text: "Cuando nadie ve" }
+];
+
+const lyricBox = document.getElementById('lyrics');
+let index = 0;
+
+audio.addEventListener('timeupdate',()=>{
+  if(index < lyrics.length && audio.currentTime >= lyrics[index].time){
+    lyricBox.classList.remove('show');
+    setTimeout(()=>{
+      lyricBox.textContent = lyrics[index].text;
+      lyricBox.classList.add('show');
+      index++;
+    },300);
+  }
+});
+
+/* ===== CIELO AMANECER CON SOL ===== */
+const canvas = document.getElementById('sky');
+const ctx = canvas.getContext('2d');
+
+function resize(){
+  canvas.width = innerWidth;
+  canvas.height = innerHeight;
+}
+resize();
+addEventListener('resize',resize);
+
+const stars = Array.from({length:150},()=>({
+  x:Math.random()*innerWidth,
+  y:Math.random()*innerHeight,
+  r:Math.random()*1.5,
+  phase:Math.random()*Math.PI*2,
+  opacity:1
+}));
+
+// Sol inicial
+let sunY = canvas.height + 100; // empieza fuera de la pantalla
+let sunRadius = 80;
+
+function drawStars(){
+  stars.forEach(s=>{
+    let brightness = 0.5 + 0.5*Math.sin(Date.now()/1000 + s.phase);
+    let fadeFactor = Math.max(0, (sunY - canvas.height*0.3) / (canvas.height*0.7));
+    s.opacity = fadeFactor; 
+    ctx.beginPath();
+    ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(255,255,255,${brightness * s.opacity})`;
+    ctx.fill();
+  });
+}
+
+// Variable para controlar si ya mostramos el mensaje
+let showMessage = false;
+
+function drawSun(){
+  // Aura exterior fijo
+  let auraRadius = sunRadius * 2.5;
+  let auraGrad = ctx.createRadialGradient(
+    canvas.width/2, sunY, sunRadius, 
+    canvas.width/2, sunY, auraRadius
+  );
+  auraGrad.addColorStop(0, "rgba(255, 220, 120, 0.4)");
+  auraGrad.addColorStop(0.5, "rgba(255, 160, 60, 0.2)");
+  auraGrad.addColorStop(1, "rgba(255, 100, 0, 0)");
+
+  ctx.beginPath();
+  ctx.arc(canvas.width/2, sunY, auraRadius, 0, Math.PI*2);
+  ctx.fillStyle = auraGrad;
+  ctx.fill();
+
+  // Sol principal
+  ctx.beginPath();
+  ctx.arc(canvas.width/2, sunY, sunRadius, 0, Math.PI*2);
+  let grad = ctx.createRadialGradient(canvas.width/2, sunY, 10, canvas.width/2, sunY, sunRadius);
+  grad.addColorStop(0,"#fff9c4");
+  grad.addColorStop(0.5,"#ffe082");
+  grad.addColorStop(1,"#ffb300");
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  // Mensaje debajo del sol cuando llega a su altura máxima
+  // Cargar la imagen
+const img = new Image();
+img.src = "corazon.jpg"; // ruta de tu imagen (ejemplo)
+
+// Mensaje debajo del sol cuando llega a su altura máxima
+if(showMessage){
+  ctx.font = "bold 2rem 'Amatic SC'";
+  ctx.fillStyle = "#fff";
+  ctx.textAlign = "center";
+  ctx.shadowColor = "rgba(255,255,255,0.8)";
+  ctx.shadowBlur = 10;
+  ctx.fillText("☀️ Así iluminas mi corazón todos los días ☀️", canvas.width/2, sunY + sunRadius + 50);
+  ctx.shadowBlur = 0;
+
+  // Dibujar la imagen justo debajo del texto
+  if(img.complete){ // asegura que la imagen esté cargada
+    let imgWidth = 150;  // tamaño deseado
+    let imgHeight = 150;
+    ctx.drawImage(img, canvas.width/2 - imgWidth/2, sunY + sunRadius + 80, imgWidth, imgHeight);
+  }
+}
+
+}
+
+function animate(){
+  // Progresión del amanecer
+  let progress = 1 - Math.max(0,(sunY - canvas.height*0.3)/ (canvas.height*0.7));
+  
+  // Colores interpolados
+  let nightTop = "#0f0f1a", nightMid = "#1b1b3a", nightBottom = "#3a0f2e";
+  let dayTop = "#ff9a76", dayMid = "#ffd08a", dayBottom = "#ff6f91";
+  
+  function lerpColor(c1,c2,t){
+    let r1=parseInt(c1.substr(1,2),16), g1=parseInt(c1.substr(3,2),16), b1=parseInt(c1.substr(5,2),16);
+    let r2=parseInt(c2.substr(1,2),16), g2=parseInt(c2.substr(3,2),16), b2=parseInt(c2.substr(5,2),16);
+    let r=Math.round(r1+(r2-r1)*t);
+    let g=Math.round(g1+(g2-g1)*t);
+    let b=Math.round(b1+(b2-b1)*t);
+    return `rgb(${r},${g},${b})`;
+  }
+  
+  let gradBg = ctx.createLinearGradient(0,0,0,canvas.height);
+  gradBg.addColorStop(0, lerpColor(nightTop, dayTop, progress));
+  gradBg.addColorStop(0.5, lerpColor(nightMid, dayMid, progress));
+  gradBg.addColorStop(1, lerpColor(nightBottom, dayBottom, progress));
+  
+  ctx.fillStyle = gradBg;
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  drawStars();
+  drawSun();
+  updateBirds();
+
+
+  // Movimiento del sol
+  if(sunY > canvas.height*0.3){
+    sunY -= 0.2;
+    sunRadius += 0.01;
+  } else {
+    showMessage = true; // activa el mensaje cuando llega a la altura máxima
+  }
+
+  requestAnimationFrame(animate);
+}
+
+/* ===== PÁJAROS VOLANDO ===== */
+const birds = Array.from({length:8},()=>({
+  x: Math.random()*canvas.width,
+  y: Math.random()*canvas.height*0.5 + canvas.height*0.2,
+  speed: 1 + Math.random()*1.5,
+  size: 12 + Math.random()*8,
+  direction: Math.random() > 0.5 ? 1 : -1 // izquierda o derecha
+}));
+
+function drawBird(b){
+  ctx.beginPath();
+  ctx.moveTo(b.x, b.y);
+  ctx.quadraticCurveTo(b.x - b.size, b.y - b.size/2, b.x - b.size*2, b.y);
+  ctx.moveTo(b.x, b.y);
+  ctx.quadraticCurveTo(b.x + b.size, b.y - b.size/2, b.x + b.size*2, b.y);
+  ctx.strokeStyle = "#fff";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+}
+
+function updateBirds(){
+  birds.forEach(b=>{
+    b.x += b.speed * b.direction;
+    if(b.direction === 1 && b.x > canvas.width+50){
+      b.x = -50; // reaparece por la izquierda
+    }
+    if(b.direction === -1 && b.x < -50){
+      b.x = canvas.width+50; // reaparece por la derecha
+    }
+    drawBird(b);
+  });
+}
+
+
+
+
+</script>
+
+</body>
+</html>
